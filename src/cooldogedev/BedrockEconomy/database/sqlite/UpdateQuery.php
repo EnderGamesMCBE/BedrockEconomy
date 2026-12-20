@@ -49,6 +49,7 @@ final class UpdateQuery extends SQLiteQuery
 
     /**
      * @throws RecordNotFoundException
+     * @throws AmbiguousAccountException
      * @throws InsufficientFundsException
      */
     public function onRun(SQLite3 $connection): void

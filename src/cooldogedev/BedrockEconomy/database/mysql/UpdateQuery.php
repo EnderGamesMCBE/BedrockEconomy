@@ -51,6 +51,7 @@ final class UpdateQuery extends MySQLQuery
 
     /**
      * @throws RecordNotFoundException
+     * @throws AmbiguousAccountException
      * @throws InsufficientFundsException
      */
     public function onRun(mysqli $connection): void

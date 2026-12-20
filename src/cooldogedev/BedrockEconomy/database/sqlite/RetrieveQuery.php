@@ -44,6 +44,7 @@ final class RetrieveQuery extends SQLiteQuery
 
     /**
      * @throws RecordNotFoundException
+     * @throws AmbiguousAccountException
      */
     public function onRun(SQLite3 $connection): void
     {

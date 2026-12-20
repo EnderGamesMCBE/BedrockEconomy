@@ -46,6 +46,7 @@ final class RetrieveQuery extends MySQLQuery
 
     /**
      * @throws RecordNotFoundException
+     * @throws AmbiguousAccountException
      */
     public function onRun(mysqli $connection): void
     {
@@ -56,13 +57,16 @@ final class RetrieveQuery extends MySQLQuery
         $result = $statement->get_result();
 
         if ($result->num_rows === 0) {
+            $result->free();
+            $statement->close();
             throw new RecordNotFoundException(
                 _message: "Account not found for xuid " . $this->xuid . " or username " . $this->username
             );
         }
 
-
         if ($result->num_rows > 1) {
+            $result->free();
+            $statement->close();
             throw new AmbiguousAccountException(_message: "More than one account is named " . $this->username);
         }
 
