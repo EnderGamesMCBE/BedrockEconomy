@@ -1,0 +1,15 @@
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: 6
+    phpVersion: 80200
+    paths:
+        - src
+    treatPhpDocTypesAsCertain: false
+    ignoreErrors:
+        - identifier: missingType.iterableValue
+        - identifier: missingType.generics
+        # the commands only know their owner as a Plugin; it is always BedrockEconomy
+        - message: '#Call to an undefined method pocketmine\\plugin\\Plugin::#'
+          identifier: method.notFound

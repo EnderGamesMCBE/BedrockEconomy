@@ -2,10 +2,6 @@
     "name": "cooldogedev/bedrockeconomy",
     "license": "MIT",
     "type": "pocketmine-plugin",
-    "scripts": {
-        "analyze": "vendor/bin/phpstan analyze src",
-        "build": "php -dphar.readonly=0 vendor/bin/pharynx -i=. -c -p=BedrockEconomy.phar"
-    },
     "repositories": [
         {
             "type": "vcs",
@@ -13,23 +9,26 @@
         },
         {
             "type": "vcs",
-            "url": "https://github.com/SOF3/Commando"
+            "url": "https://github.com/axolotl-plugin-orphanage/Commando.git"
         }
     ],
     "require": {
-        "pocketmine/pocketmine-mp": "^5.0.0",
+        "axolotl-plugin-orphanage/commando": "^3.3.0",
         "cooldogedev/libsql": "0.2.6",
-	    "cortexpe/commando": "dev-patch-1",
-        "sof3/await-generator": "^3.6",
-        "muqsit/simple-packet-handler": "dev-pm5",
+        "ext-igbinary": "*",
         "ext-mysqli": "*",
         "ext-sqlite3": "*",
-        "ext-igbinary": "*",
-        "ext-yaml": "*"
+        "ext-yaml": "*",
+        "sof3/await-generator": "^3.6"
     },
     "require-dev": {
-        "sof3/pharynx": "^0.3.0",
-        "phpstan/phpstan": "^1.2"
+        "axolotl-pm/pocketmine-mp": "^5.51.2",
+        "phpstan/phpstan": "2.3.6"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true
     },
     "autoload": {
         "classmap": ["src"]

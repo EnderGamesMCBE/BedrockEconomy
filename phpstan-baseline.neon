@@ -1,0 +1,121 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Class cooldogedev\\BedrockEconomy\\api\\legacy\\ClosureContext not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/BedrockEconomy.php
+
+		-
+			message: '#^Class cooldogedev\\BedrockEconomy\\libs\\cooldogedev\\libSQL\\context\\ClosureContext not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/BedrockEconomy.php
+
+		-
+			message: '#^Parameter \#1 \$mode of method cooldogedev\\BedrockEconomy\\database\\migration\\BaseMigration\:\:run\(\) expects string, array\<int, string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/BedrockEconomy.php
+
+		-
+			message: '#^Parameter \#1 \$onSuccess of method pocketmine\\promise\\Promise\<array\<int, mixed\>\>\:\:onCompletion\(\) expects Closure\(array\<int, mixed\>\)\: void, Closure\(\)\: true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/BedrockEconomy.php
+
+		-
+			message: '#^Parameter \#1 \$version of static method cooldogedev\\BedrockEconomy\\database\\migration\\MigrationRegistry\:\:get\(\) expects string, array\<int, string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/BedrockEconomy.php
+
+		-
+			message: '#^Parameter \#2 \$onFailure of method pocketmine\\promise\\Promise\<array\<int, mixed\>\>\:\:onCompletion\(\) expects Closure\(\)\: void, Closure\(\)\: true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/BedrockEconomy.php
+
+		-
+			message: '#^Property cooldogedev\\BedrockEconomy\\BedrockEconomy\:\:\$connector is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/BedrockEconomy.php
+
+		-
+			message: '#^Property cooldogedev\\BedrockEconomy\\BedrockEconomy\:\:\$migrationInfo \(array\<int, array\{string, string\}\>\|null\) is never assigned null so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/BedrockEconomy.php
+
+		-
+			message: '#^Match expression does not handle remaining values\: int\<min, \-1\>\|int\<3, max\>$#'
+			identifier: match.unhandled
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/EventListener.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>position" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: src/cooldogedev/BedrockEconomy/EventListener.php
+
+		-
+			message: '#^Method cooldogedev\\BedrockEconomy\\api\\util\\ClosureContext\:\:create\(\) has parameter \$closures with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/api/util/ClosureContext.php
+
+		-
+			message: '#^Method cooldogedev\\BedrockEconomy\\api\\util\\ClosureWrapper\:\:combine\(\) has parameter \$closures with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/api/util/ClosureWrapper.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/database/migration/v2_1_2/MySQLHandler.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type bool\|mysqli_result\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/database/migration/v2_1_2/MySQLHandler.php
+
+		-
+			message: '#^Method cooldogedev\\BedrockEconomy\\database\\migration\\v4_0_3\\Migration\:\:run\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/database/migration/v4_0_3/Migration.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/database/migration/v4_0_3/MySQLHandler.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type bool\|mysqli_result\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/database/migration/v4_0_3/MySQLHandler.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between int\<min, \-1\>\|int\<1, max\> and 0 will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/database/sqlite/TransferQuery.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/language/LanguageManager.php
+
+		-
+			message: '#^Method cooldogedev\\BedrockEconomy\\language\\LanguageManager\:\:getArray\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: src/cooldogedev/BedrockEconomy/language/LanguageManager.php
