@@ -46,8 +46,6 @@ use pocketmine\event\player\PlayerQuitEvent;
 use pocketmine\event\server\DataPacketReceiveEvent;
 use pocketmine\network\mcpe\protocol\SetLocalPlayerAsInitializedPacket;
 use pocketmine\player\Player;
-use pocketmine\player\XboxLivePlayerInfo;
-use RuntimeException;
 use SOFe\AwaitGenerator\Await;
 
 final class EventListener implements Listener
@@ -204,37 +202,56 @@ final class EventListener implements Listener
             return;
         }
 
-        if (!$playerInfo instanceof XboxLivePlayerInfo) {
-            throw new RuntimeException("BedrockEconomy requires xbox authentication.");
-        }
+        // The account key is the player's UUID, not the XUID: players without Xbox Live (password accounts
+        // of EnderAuth, offline mode) have no XUID, and EnderAuth makes the UUID the id of every account.
+        $accountKey = $playerInfo->getUuid()->toString();
 
         Await::f2c(
-            function () use ($networkSession, $playerInfo): Generator {
+            function () use ($networkSession, $playerInfo, $accountKey): Generator {
+                $api = BedrockEconomyAPI::ASYNC();
+                $username = $playerInfo->getUsername();
+
+                // The account is found by its key only: never by name, or a player would take over the row of
+                // someone with the same name.
                 try {
-                    $data = yield from BedrockEconomyAPI::ASYNC()->get($playerInfo->getXuid(), $playerInfo->getUsername());
+                    $data = yield from $api->get($accountKey, "");
                 } catch (SQLException) {
                     $data = null;
                 }
 
                 if ($data === null) {
+                    // A row an import or an admin made by name (key = name) is claimed by its player.
                     try {
-                        yield from BedrockEconomyAPI::ASYNC()->insert($playerInfo->getXuid(), $playerInfo->getUsername(), $this->plugin->getCurrency()->defaultAmount, $this->plugin->getCurrency()->defaultDecimals);
+                        $legacy = yield from $api->get("", $username);
+                    } catch (SQLException) {
+                        $legacy = null;
+                    }
 
+                    if ($legacy !== null && $legacy["xuid"] === $legacy["username"]) {
+                        $migrated = yield from $api->migrate("", $username, $accountKey, $username);
+                        if ($migrated) {
+                            $data = [...$legacy, "xuid" => $accountKey];
+                        }
+                    }
+                }
+
+                if ($data === null) {
+                    try {
+                        yield from $api->insert($accountKey, $username, $this->plugin->getCurrency()->defaultAmount, $this->plugin->getCurrency()->defaultDecimals);
                         $data = [
-                            "xuid" => $playerInfo->getXuid(),
-                            "username" => $playerInfo->getUsername(),
+                            "xuid" => $accountKey,
+                            "username" => $username,
                             "amount" => $this->plugin->getCurrency()->defaultAmount,
                             "decimals" => $this->plugin->getCurrency()->defaultDecimals,
                             "position" => 0,
                         ];
-
-                        $this->plugin->getLogger()->debug("Created account for " . $playerInfo->getUsername() . " with balance of " . $data["amount"] . "." . $data["decimals"]);
+                        $this->plugin->getLogger()->debug("Created account for " . $username . " with balance of " . $data["amount"] . "." . $data["decimals"]);
                     } catch (RecordAlreadyExistsException) {
-                        $this->plugin->getLogger()->debug("Account already exists for " . $playerInfo->getUsername() . ". Loading...");
-                        $data = yield from BedrockEconomyAPI::ASYNC()->get($playerInfo->getXuid(), $playerInfo->getUsername());
+                        $this->plugin->getLogger()->debug("Account already exists for " . $username . ". Loading...");
+                        $data = yield from $api->get($accountKey, "");
                     } catch (SQLException $exception) {
                         $networkSession->disconnect("An error occurred while creating your account. Please try again later.");
-                        $this->plugin->getLogger()->error("Failed to create account for " . $playerInfo->getUsername() . ": " . $exception->getMessage());
+                        $this->plugin->getLogger()->error("Failed to create account for " . $username . ": " . $exception->getMessage());
                     }
                 }
 
@@ -242,12 +259,12 @@ final class EventListener implements Listener
                     return;
                 }
 
-                if ($data["xuid"] === $data["username"]) {
-                    $migrated = yield from BedrockEconomyAPI::ASYNC()->migrate($playerInfo->getXuid(), $playerInfo->getUsername(), $playerInfo->getXuid(), $playerInfo->getUsername());
-
-                    if (!$migrated) {
-                        $networkSession->disconnect("An error occurred while migrating your account. Please try again later.");
-                        $this->plugin->getLogger()->error("Failed to migrate account for " . $playerInfo->getUsername());
+                if ($data["username"] !== $username) {
+                    // keep the name of the account current
+                    try {
+                        yield from $api->migrate($accountKey, "", $accountKey, $username);
+                    } catch (SQLException $exception) {
+                        $this->plugin->getLogger()->error("Failed to update the name of " . $username . ": " . $exception->getMessage());
                     }
                 }
 

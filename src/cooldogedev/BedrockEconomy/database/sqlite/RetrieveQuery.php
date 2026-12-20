@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace cooldogedev\BedrockEconomy\database\sqlite;
 
+use cooldogedev\BedrockEconomy\database\exception\AmbiguousAccountException;
 use cooldogedev\BedrockEconomy\database\exception\RecordNotFoundException;
 use cooldogedev\BedrockEconomy\database\helper\AccountHolder;
 use cooldogedev\BedrockEconomy\database\helper\TableHolder;
@@ -52,15 +53,24 @@ final class RetrieveQuery extends SQLiteQuery
 
         $result = $statement->execute();
 
-        $this->setResult($result->fetchArray(SQLITE3_ASSOC));
+        $row = $result->fetchArray(SQLITE3_ASSOC);
 
-        if ($this->getResult() === false) {
+        if ($row === false) {
+            $result->finalize();
+            $statement->close();
             throw new RecordNotFoundException(
                 _message: "Account not found for xuid " . $this->xuid . " or username " . $this->username
             );
         }
 
+        if ($result->fetchArray(SQLITE3_ASSOC) !== false) {
+            $result->finalize();
+            $statement->close();
+            throw new AmbiguousAccountException(_message: "More than one account is named " . $this->username);
+        }
+
         $result->finalize();
         $statement->close();
+        $this->setResult($row);
     }
 }

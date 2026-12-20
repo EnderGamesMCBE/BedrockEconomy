@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace cooldogedev\BedrockEconomy\database\sqlite;
 
+use cooldogedev\BedrockEconomy\database\exception\AmbiguousAccountException;
 use cooldogedev\BedrockEconomy\database\exception\RecordNotFoundException;
 use cooldogedev\BedrockEconomy\database\exception\InsufficientFundsException;
 use cooldogedev\BedrockEconomy\database\helper\AccountHolder;
@@ -56,7 +57,7 @@ final class TransferQuery extends SQLiteQuery
      */
     public function onRun(SQLite3 $connection): void
     {
-        $amount = $this->amount . "." . $this->decimals;
+        $amount = sprintf("%d.%02d", $this->amount, $this->decimals);
         $connection->exec("BEGIN TRANSACTION");
 
         // check if the source account exists
@@ -73,6 +74,11 @@ final class TransferQuery extends SQLiteQuery
             );
         }
 
+        if ($sourceResult->fetchArray(SQLITE3_ASSOC) !== false) {
+            $connection->exec("ROLLBACK");
+            throw new AmbiguousAccountException(_message: "More than one account is named " . $this->username);
+        }
+
         // check if the target account exists
         $targetQuery = $connection->prepare("SELECT * FROM " . $this->table . " WHERE xuid = ? OR username = ?");
         $targetQuery->bindValue(1, $this->targetXuid);
@@ -85,6 +91,11 @@ final class TransferQuery extends SQLiteQuery
             throw new RecordNotFoundException(
                 _message: "Account not found for xuid " . $this->targetXuid . " or username " . $this->targetUsername
             );
+        }
+
+        if ($targetResult->fetchArray(SQLITE3_ASSOC) !== false) {
+            $connection->exec("ROLLBACK");
+            throw new AmbiguousAccountException(_message: "More than one account is named " . $this->targetUsername);
         }
 
         // subtract the money from the source account

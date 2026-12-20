@@ -44,7 +44,7 @@ final class MigrationQuery extends SQLiteQuery
 
     public function onRun(SQLite3 $connection): void
     {
-        $statement = $connection->prepare("UPDATE " . $this->table . " SET xuid = ?, username = ? WHERE xuid = ? OR username = ?");
+        $statement = $connection->prepare("UPDATE " . $this->table . " SET xuid = ?, username = ? WHERE (xuid = ? OR username = ?)" . ($this->xuid === "" ? " AND xuid = username" : ""));
         $statement->bindValue(1, $this->_xuid);
         $statement->bindValue(2, $this->_username);
         $statement->bindValue(3, $this->xuid);

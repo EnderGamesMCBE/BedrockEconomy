@@ -46,7 +46,7 @@ final class MigrationQuery extends MySQLQuery
 
     public function onRun(mysqli $connection): void
     {
-        $statement = $connection->prepare("UPDATE " . $this->table . " SET xuid = ?, username = ? WHERE xuid = ? OR username = ?");
+        $statement = $connection->prepare("UPDATE " . $this->table . " SET xuid = ?, username = ? WHERE (xuid = ? OR username = ?)" . ($this->xuid === "" ? " AND xuid = username" : ""));
         $statement->bind_param("ssss", $this->getRef($this->_xuid), $this->getRef($this->_username), $this->getRef($this->xuid), $this->getRef($this->username));
         $statement->execute();
 

@@ -142,7 +142,7 @@ final class BedrockEconomy extends PluginBase
         $this->getServer()->getPluginManager()->registerEvents(new EventListener($this), $this);
         $this->registerCommands();
 
-        if ($this->getConfig()->get("cache-invalidation") === 0) {
+        if ($this->getConfig()->getNested("cache.invalidation") === 0) {
             return;
         }
 

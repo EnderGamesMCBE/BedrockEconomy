@@ -35,6 +35,7 @@ use cooldogedev\BedrockEconomy\command\argument\FloatArgument;
 use cooldogedev\BedrockEconomy\command\constant\PermissionList;
 use cooldogedev\BedrockEconomy\currency\CurrencyFormatter;
 use cooldogedev\BedrockEconomy\database\constant\Limits;
+use cooldogedev\BedrockEconomy\database\constant\Search;
 use cooldogedev\BedrockEconomy\database\exception\InsufficientFundsException;
 use cooldogedev\BedrockEconomy\database\exception\RecordNotFoundException;
 use cooldogedev\BedrockEconomy\language\KnownMessages;
@@ -105,10 +106,13 @@ final class RemoveBalanceCommand extends BaseCommand
             $decimals = 99;
         }
 
+        // an online player is found by their UUID, an offline one by name
+        $key = $playerExact?->getUniqueId()->toString() ?? Search::EMPTY;
+
         Await::f2c(
-            function () use ($sender, $player, $balance, $decimals): Generator {
+            function () use ($sender, $player, $key, $balance, $decimals): Generator {
                 try {
-                    yield from BedrockEconomyAPI::ASYNC()->subtract($player, $player, $balance, $decimals);
+                    yield from BedrockEconomyAPI::ASYNC()->subtract($key, $player, $balance, $decimals);
                     $sender->sendMessage(LanguageManager::getString(KnownMessages::BALANCE_REMOVE, [
                         TranslationKeys::PLAYER => $player,
                         TranslationKeys::AMOUNT => $this->getOwningPlugin()->getCurrency()->formatter->format($balance, $decimals),

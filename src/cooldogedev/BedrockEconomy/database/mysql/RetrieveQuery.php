@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace cooldogedev\BedrockEconomy\database\mysql;
 
+use cooldogedev\BedrockEconomy\database\exception\AmbiguousAccountException;
 use cooldogedev\BedrockEconomy\database\exception\RecordNotFoundException;
 use cooldogedev\BedrockEconomy\database\helper\AccountHolder;
 use cooldogedev\BedrockEconomy\database\helper\ReferenceHolder;
@@ -58,6 +59,11 @@ final class RetrieveQuery extends MySQLQuery
             throw new RecordNotFoundException(
                 _message: "Account not found for xuid " . $this->xuid . " or username " . $this->username
             );
+        }
+
+
+        if ($result->num_rows > 1) {
+            throw new AmbiguousAccountException(_message: "More than one account is named " . $this->username);
         }
 
         $this->setResult($result->fetch_assoc());

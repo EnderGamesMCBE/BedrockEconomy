@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace cooldogedev\BedrockEconomy\database\sqlite;
 
 use cooldogedev\BedrockEconomy\database\constant\UpdateMode;
+use cooldogedev\BedrockEconomy\database\exception\AmbiguousAccountException;
 use cooldogedev\BedrockEconomy\database\exception\RecordNotFoundException;
 use cooldogedev\BedrockEconomy\database\exception\InsufficientFundsException;
 use cooldogedev\BedrockEconomy\database\helper\AccountHolder;
@@ -52,7 +53,7 @@ final class UpdateQuery extends SQLiteQuery
      */
     public function onRun(SQLite3 $connection): void
     {
-        $amount = $this->amount . "." . $this->decimals;
+        $amount = sprintf("%d.%02d", $this->amount, $this->decimals);
         $connection->exec("BEGIN TRANSACTION");
 
         // check if account exists
@@ -67,6 +68,11 @@ final class UpdateQuery extends SQLiteQuery
             throw new RecordNotFoundException(
                 _message: "Account not found for xuid " . $this->xuid . " or username " . $this->username
             );
+        }
+
+        if ($checkResult->fetchArray(SQLITE3_ASSOC) !== false) {
+            $connection->exec("ROLLBACK");
+            throw new AmbiguousAccountException(_message: "More than one account is named " . $this->username);
         }
 
         $updateQuery = match ($this->mode) {

@@ -35,6 +35,7 @@ use cooldogedev\BedrockEconomy\command\argument\FloatArgument;
 use cooldogedev\BedrockEconomy\command\constant\PermissionList;
 use cooldogedev\BedrockEconomy\currency\CurrencyFormatter;
 use cooldogedev\BedrockEconomy\database\constant\Limits;
+use cooldogedev\BedrockEconomy\database\constant\Search;
 use cooldogedev\BedrockEconomy\database\exception\InsufficientFundsException;
 use cooldogedev\BedrockEconomy\database\exception\RecordNotFoundException;
 use cooldogedev\BedrockEconomy\language\KnownMessages;
@@ -116,17 +117,19 @@ final class PayCommand extends BaseCommand
             $decimals = 99;
         }
 
+        $targetKey = $playerExact?->getUniqueId()->toString() ?? Search::EMPTY;
+
         Await::f2c(
-            function () use ($sender, $player, $balance, $decimals): Generator {
+            function () use ($sender, $player, $targetKey, $balance, $decimals): Generator {
                 try {
                     yield from BedrockEconomyAPI::ASYNC()->transfer(
                         source: [
                             "username" => $sender->getName(),
-                            "xuid" => $sender->getXuid(),
+                            "xuid" => $sender->getUniqueId()->toString(),
                         ],
                         target: [
                             "username" => $player,
-                            "xuid" => $player,
+                            "xuid" => $targetKey,
                         ],
                         amount: $balance,
                         decimals: $decimals,

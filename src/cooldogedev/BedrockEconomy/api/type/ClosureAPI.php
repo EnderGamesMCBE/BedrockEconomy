@@ -32,6 +32,7 @@ namespace cooldogedev\BedrockEconomy\api\type;
 
 use Closure;
 use cooldogedev\BedrockEconomy\api\util\ClosureWrapper;
+use cooldogedev\BedrockEconomy\database\exception\TransactionCancelledException;
 use cooldogedev\BedrockEconomy\database\constant\UpdateMode;
 use cooldogedev\BedrockEconomy\database\QueryManager;
 use cooldogedev\BedrockEconomy\database\transaction\TransferTransaction;
@@ -114,6 +115,7 @@ final class ClosureAPI extends BaseAPI
         $event->call();
 
         if ($event->isCancelled()) {
+            $onError(new TransactionCancelledException(_message: "The transaction was cancelled by a plugin"));
             return;
         }
 
@@ -131,6 +133,7 @@ final class ClosureAPI extends BaseAPI
         $event->call();
 
         if ($event->isCancelled()) {
+            $onError(new TransactionCancelledException(_message: "The transaction was cancelled by a plugin"));
             return;
         }
 
@@ -148,6 +151,7 @@ final class ClosureAPI extends BaseAPI
         $event->call();
 
         if ($event->isCancelled()) {
+            $onError(new TransactionCancelledException(_message: "The transaction was cancelled by a plugin"));
             return;
         }
 
@@ -165,6 +169,7 @@ final class ClosureAPI extends BaseAPI
         $event->call();
 
         if ($event->isCancelled()) {
+            $onError(new TransactionCancelledException(_message: "The transaction was cancelled by a plugin"));
             return;
         }
 

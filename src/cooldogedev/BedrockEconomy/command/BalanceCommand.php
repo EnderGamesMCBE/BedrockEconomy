@@ -70,6 +70,7 @@ final class BalanceCommand extends BaseCommand
             return;
         }
 
+        $playerExact = null;
         if ($player !== null) {
             $playerExact = $this->getOwningPlugin()->getServer()->getPlayerExact($player);
 
@@ -93,10 +94,13 @@ final class BalanceCommand extends BaseCommand
             return;
         }
 
+        $target = $playerExact ?? ($isSelf && $sender instanceof Player ? $sender : null);
+        $key = $target?->getUniqueId()->toString() ?? Search::EMPTY;
+
         Await::f2c(
-            function () use ($sender, $player, $isSelf): Generator {
+            function () use ($sender, $player, $key, $isSelf): Generator {
                 try {
-                    $result = yield from BedrockEconomyAPI::ASYNC()->get(Search::EMPTY, $player);
+                    $result = yield from BedrockEconomyAPI::ASYNC()->get($key, $player);
                     $sender->sendMessage(LanguageManager::getString($isSelf ? KnownMessages::BALANCE_INFO : KnownMessages::BALANCE_INFO_OTHER, [
                         TranslationKeys::PLAYER => $player,
                         TranslationKeys::AMOUNT => $this->getOwningPlugin()->getCurrency()->formatter->format($result["amount"], $result["decimals"]),

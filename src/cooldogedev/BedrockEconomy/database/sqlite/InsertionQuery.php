@@ -48,19 +48,18 @@ final class InsertionQuery extends SQLiteQuery
      */
     public function onRun(SQLite3 $connection): void
     {
-        $amount = $this->amount . "." . $this->decimals;
+        $amount = sprintf("%d.%02d", $this->amount, $this->decimals);
         $connection->exec("BEGIN TRANSACTION");
 
         // check if account exists
-        $checkQuery = $connection->prepare("SELECT * FROM " . $this->table . " WHERE xuid = ? OR username = ?");
+        $checkQuery = $connection->prepare("SELECT * FROM " . $this->table . " WHERE xuid = ?");
         $checkQuery->bindValue(1, $this->xuid);
-        $checkQuery->bindValue(2, $this->username);
         $checkResult = $checkQuery->execute();
 
         if ($checkResult->fetchArray(SQLITE3_ASSOC) !== false) {
             $connection->exec("ROLLBACK");
             throw new RecordAlreadyExistsException(
-                _message: "Account already exists for xuid " . $this->xuid . " or username " . $this->username
+                _message: "Account already exists for xuid " . $this->xuid
             );
         }
 
@@ -73,7 +72,7 @@ final class InsertionQuery extends SQLiteQuery
         if ($connection->changes() === 0) {
             $connection->exec("ROLLBACK");
             throw new RecordAlreadyExistsException(
-                _message: "Account already exists for xuid " . $this->xuid . " or username " . $this->username
+                _message: "Account already exists for xuid " . $this->xuid
             );
         }
 

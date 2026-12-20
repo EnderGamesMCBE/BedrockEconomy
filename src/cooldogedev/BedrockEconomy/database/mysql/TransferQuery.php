@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace cooldogedev\BedrockEconomy\database\mysql;
 
+use cooldogedev\BedrockEconomy\database\exception\AmbiguousAccountException;
 use cooldogedev\BedrockEconomy\database\exception\RecordNotFoundException;
 use cooldogedev\BedrockEconomy\database\exception\InsufficientFundsException;
 use cooldogedev\BedrockEconomy\database\helper\AccountHolder;
@@ -58,7 +59,7 @@ final class TransferQuery extends MySQLQuery
      */
     public function onRun(mysqli $connection): void
     {
-        $amount = $this->amount . "." . $this->decimals;
+        $amount = sprintf("%d.%02d", $this->amount, $this->decimals);
         $connection->begin_transaction();
 
         // check if the source account exists
@@ -75,6 +76,11 @@ final class TransferQuery extends MySQLQuery
             );
         }
 
+        if ($sourceResult->num_rows > 1) {
+            $connection->rollback();
+            throw new AmbiguousAccountException(_message: "More than one account is named " . $this->username);
+        }
+
         // check if the target account exists
         $targetQuery = $connection->prepare("SELECT * FROM " . $this->table . " WHERE xuid = ? OR username = ?");
         $targetQuery->bind_param("ss", $this->getRef($this->targetXuid), $this->getRef($this->targetUsername));
@@ -89,9 +95,14 @@ final class TransferQuery extends MySQLQuery
             );
         }
 
+        if ($targetResult->num_rows > 1) {
+            $connection->rollback();
+            throw new AmbiguousAccountException(_message: "More than one account is named " . $this->targetUsername);
+        }
+
         // subtract the money from the source account
         $sourceUpdateQuery = $connection->prepare("UPDATE " . $this->table . " SET amount = amount - ? WHERE (xuid = ? OR username = ?) AND amount >= ?");
-        $sourceUpdateQuery->bind_param("issi", $amount, $this->getRef($this->xuid), $this->getRef($this->username), $amount);
+        $sourceUpdateQuery->bind_param("ssss", $amount, $this->getRef($this->xuid), $this->getRef($this->username), $amount);
         $sourceUpdateQuery->execute();
 
         if ($sourceUpdateQuery->affected_rows === 0) {
@@ -103,7 +114,7 @@ final class TransferQuery extends MySQLQuery
 
         // add the money to the target account
         $targetUpdateQuery = $connection->prepare("UPDATE " . $this->table . " SET amount = amount + ? WHERE xuid = ? OR username = ?");
-        $targetUpdateQuery->bind_param("iss", $amount, $this->getRef($this->targetXuid), $this->getRef($this->targetUsername));
+        $targetUpdateQuery->bind_param("sss", $amount, $this->getRef($this->targetXuid), $this->getRef($this->targetUsername));
         $targetUpdateQuery->execute();
 
         if ($targetUpdateQuery->affected_rows === 0) {

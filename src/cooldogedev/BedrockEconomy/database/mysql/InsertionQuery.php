@@ -50,13 +50,13 @@ final class InsertionQuery extends MySQLQuery
      */
     public function onRun(mysqli $connection): void
     {
-        $amount = $this->amount . "." . $this->decimals;
+        $amount = sprintf("%d.%02d", $this->amount, $this->decimals);
         // start transaction
         $connection->begin_transaction();
 
         // check if account exists
-        $checkQuery = $connection->prepare("SELECT * FROM " . $this->table . " WHERE xuid = ? OR username = ?");
-        $checkQuery->bind_param("ss", $this->getRef($this->xuid), $this->getRef($this->username));
+        $checkQuery = $connection->prepare("SELECT * FROM " . $this->table . " WHERE xuid = ?");
+        $checkQuery->bind_param("s", $this->getRef($this->xuid));
         $checkQuery->execute();
 
         $checkResult = $checkQuery->get_result();
@@ -64,19 +64,19 @@ final class InsertionQuery extends MySQLQuery
         if ($checkResult->num_rows > 0) {
             $connection->rollback();
             throw new RecordAlreadyExistsException(
-                _message: "Account already exists for xuid " . $this->xuid . " or username " . $this->username
+                _message: "Account already exists for xuid " . $this->xuid
             );
         }
 
         // insert account
         $insertionQuery = $connection->prepare("INSERT IGNORE INTO " . $this->table . " (xuid, username, amount) VALUES (?, ?, ?)");
-        $insertionQuery->bind_param("ssii", $this->getRef($this->xuid), $this->getRef($this->username), $amount);
+        $insertionQuery->bind_param("sss", $this->getRef($this->xuid), $this->getRef($this->username), $amount);
         $insertionQuery->execute();
 
         if ($insertionQuery->affected_rows === 0) {
             $connection->rollback();
             throw new RecordAlreadyExistsException(
-                _message: "Account already exists for xuid " . $this->xuid . " or username " . $this->username
+                _message: "Account already exists for xuid " . $this->xuid
             );
         }
 

@@ -53,6 +53,15 @@ final class QueryManager
     private static string $table;
     private static bool $isMySQL;
 
+    /**
+     * An account is found by its key (the player's UUID) alone when there is one, and by name only without it, so
+     * a player never matches the row of someone who has (or had) the same name.
+     */
+    public static function lookupName(string $key, string $username): string
+    {
+        return $key === "" ? $username : "";
+    }
+
     public static function init(string $table, bool $isMySQL): void
     {
         QueryManager::$table = $table;
@@ -81,7 +90,7 @@ final class QueryManager
     {
         $query = QueryManager::$isMySQL ? new MySQLMigrationQuery($newXuid, $newUsername) : new SQLiteMigrationQuery($newXuid, $newUsername);
         $query->setTable(QueryManager::$table);
-        $query->setUsername($username);
+        $query->setUsername(QueryManager::lookupName($xuid, $username));
         $query->setXuid($xuid);
 
         return $query;
@@ -91,7 +100,7 @@ final class QueryManager
     {
         $query = QueryManager::$isMySQL ? new MySQLRetrieveQuery() : new SQLiteRetrieveQuery();
         $query->setTable(QueryManager::$table);
-        $query->setUsername($username);
+        $query->setUsername(QueryManager::lookupName($xuid, $username));
         $query->setXuid($xuid);
 
         return $query;
@@ -115,9 +124,9 @@ final class QueryManager
 
     public static function TRANSFER(array $source, array $target, int $amount, int $decimals): SQLQuery
     {
-        $query = QueryManager::$isMySQL ? new MySQLTransferQuery($amount, $decimals, $target["username"], $target["xuid"]) : new SQLiteTransferQuery($amount, $decimals, $target["username"], $target["xuid"]);
+        $query = QueryManager::$isMySQL ? new MySQLTransferQuery($amount, $decimals, QueryManager::lookupName($target["xuid"], $target["username"]), $target["xuid"]) : new SQLiteTransferQuery($amount, $decimals, QueryManager::lookupName($target["xuid"], $target["username"]), $target["xuid"]);
         $query->setTable(QueryManager::$table);
-        $query->setUsername($source["username"]);
+        $query->setUsername(QueryManager::lookupName($source["xuid"], $source["username"]));
         $query->setXuid($source["xuid"]);
 
         return $query;
@@ -127,7 +136,7 @@ final class QueryManager
     {
         $query = QueryManager::$isMySQL ? new MySQLUpdateQuery($mode, $amount, $decimals) : new SQLiteUpdateQuery($mode, $amount, $decimals);
         $query->setTable(QueryManager::$table);
-        $query->setUsername($username);
+        $query->setUsername(QueryManager::lookupName($xuid, $username));
         $query->setXuid($xuid);
 
         return $query;

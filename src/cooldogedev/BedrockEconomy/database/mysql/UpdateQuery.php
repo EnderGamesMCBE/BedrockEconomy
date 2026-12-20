@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace cooldogedev\BedrockEconomy\database\mysql;
 
 use cooldogedev\BedrockEconomy\database\constant\UpdateMode;
+use cooldogedev\BedrockEconomy\database\exception\AmbiguousAccountException;
 use cooldogedev\BedrockEconomy\database\exception\RecordNotFoundException;
 use cooldogedev\BedrockEconomy\database\exception\InsufficientFundsException;
 use cooldogedev\BedrockEconomy\database\helper\AccountHolder;
@@ -54,7 +55,7 @@ final class UpdateQuery extends MySQLQuery
      */
     public function onRun(mysqli $connection): void
     {
-        $amount = $this->amount . "." . $this->decimals;
+        $amount = sprintf("%d.%02d", $this->amount, $this->decimals);
         $connection->begin_transaction();
 
         // check if account exists
@@ -71,6 +72,11 @@ final class UpdateQuery extends MySQLQuery
             );
         }
 
+        if ($checkResult->num_rows > 1) {
+            $connection->rollback();
+            throw new AmbiguousAccountException(_message: "More than one account is named " . $this->username);
+        }
+
         $updateQuery = match ($this->mode) {
             UpdateMode::ADD => "UPDATE " . $this->table . " SET amount = amount + ? WHERE xuid = ? OR username = ?",
             UpdateMode::SUBTRACT => "UPDATE " . $this->table . " SET amount = amount - ? WHERE (xuid = ? OR username = ?) AND amount >= ?",
@@ -83,9 +89,9 @@ final class UpdateQuery extends MySQLQuery
         $updateQuery = $connection->prepare($updateQuery);
 
         if ($this->mode === UpdateMode::SUBTRACT) {
-            $updateQuery->bind_param("issi", $amount, $this->getRef($this->xuid), $this->getRef($this->username), $amount);
+            $updateQuery->bind_param("ssss", $amount, $this->getRef($this->xuid), $this->getRef($this->username), $amount);
         } else {
-            $updateQuery->bind_param("iss", $amount, $this->getRef($this->xuid), $this->getRef($this->username));
+            $updateQuery->bind_param("sss", $amount, $this->getRef($this->xuid), $this->getRef($this->username));
         }
 
         $updateQuery->execute();
